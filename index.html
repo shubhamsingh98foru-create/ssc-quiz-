@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SSC / Railway / CDS Maths Quiz</title>
+<meta name="claude:search" content="Interactive 10-question maths quiz for SSC, Railway and CDS exam practice. Tap an option to see instant green or red feedback and a final score.">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#1d2433;--muted:#6b7280;--green:#16a34a;--green-bg:#dcfce7;--red:#dc2626;--red-bg:#fee2e2;--accent:#2563eb;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--muted:#94a3b8;--green-bg:#14532d;--red-bg:#7f1d1d;}}
+:root[data-theme="dark"]{--bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--muted:#94a3b8;--green-bg:#14532d;--red-bg:#7f1d1d;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top,0px) 12px env(safe-area-inset-bottom,0px);line-height:1.5}
+.wrap{max-width:640px;margin:0 auto;padding:16px 0 32px}
+h1{font-size:1.25rem;margin:8px 0 4px;text-align:center}
+.sub{text-align:center;color:var(--muted);font-size:.9rem;margin:0 0 16px}
+.bar{height:8px;background:var(--card);border-radius:99px;overflow:hidden;margin-bottom:16px}
+.bar div{height:100%;width:0;background:var(--accent);transition:width .3s}
+.card{background:var(--card);border-radius:16px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.qno{font-size:.8rem;color:var(--muted);font-weight:600;letter-spacing:.04em}
+.q{font-size:1.1rem;font-weight:600;margin:8px 0 16px}
+.opts{display:grid;gap:10px}
+button.opt{font:inherit;text-align:left;padding:14px 16px;border-radius:12px;border:2px solid transparent;background:var(--bg);color:var(--text);cursor:pointer;transition:transform .1s}
+button.opt:active{transform:scale(.98)}
+button.opt:disabled{cursor:default}
+button.opt.correct{background:var(--green-bg);border-color:var(--green);color:var(--green);font-weight:600}
+button.opt.wrong{background:var(--red-bg);border-color:var(--red);color:var(--red);font-weight:600}
+.msg{margin-top:14px;padding:12px 14px;border-radius:12px;font-weight:600;display:none}
+.msg.ok{display:block;background:var(--green-bg);color:var(--green)}
+.msg.no{display:block;background:var(--red-bg);color:var(--red)}
+.msg small{display:block;font-weight:400;color:var(--text);margin-top:4px}
+.next{margin-top:16px;width:100%;padding:14px;border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:700;cursor:pointer;display:none}
+.next.show{display:block}
+.result{text-align:center}
+.score{font-size:2.6rem;font-weight:800;color:var(--accent);margin:8px 0}
+.row{display:flex;gap:10px;margin-top:16px}
+.row button{flex:1;padding:12px;border-radius:12px;border:0;font:inherit;font-weight:600;cursor:pointer;background:var(--accent);color:#fff}
+.row button.alt{background:var(--bg);color:var(--text)}
+.timer{text-align:center;font-size:1.5rem;font-weight:800;margin:0 0 12px;color:var(--accent);font-variant-numeric:tabular-nums}
+.timer.low{color:var(--red)}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>SSC · Railway · CDS Maths Quiz</h1>
+  <p class="sub">10 sawal. Sahi option par green, galat par red signal.</p>
+  <div class="timer" id="timer">03:00</div>
+  <div class="bar"><div id="prog"></div></div>
+
+  <div class="card" id="quizCard">
+    <div class="qno" id="qno"></div>
+    <div class="q" id="qtext"></div>
+    <div class="opts" id="opts"></div>
+    <div class="msg" id="msg"></div>
+    <button class="next" id="nextBtn">Agla sawal →</button>
+  </div>
+
+  <div class="card result hidden" id="resultCard">
+    <div>Aapka score</div>
+    <div class="score" id="finalScore"></div>
+    <p id="finalMsg" class="sub"></p>
+    <div class="row">
+      <button id="restartBtn">Dobara khelo</button>
+      <button class="alt" id="shareBtn">Group mein share karo</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {q:"480 ka 15% kitna hota hai?", o:["62","72","82","68"], a:1, e:"480 × 15/100 = 72"},
+  {q:"12, 18, 25, 30, 35 ka average kya hai?", o:["22","24","26","28"], a:1, e:"Yog = 120, 120 ÷ 5 = 24"},
+  {q:"A : B = 2 : 3 aur B : C = 4 : 5 ho to A : C kya hoga?", o:["8 : 15","2 : 5","4 : 9","3 : 5"], a:0, e:"A:B:C = 8:12:15, so A:C = 8:15"},
+  {q:"5000 rupaye par 8% saalana sadharan byaj (simple interest) se 3 saal ka byaj kitna hoga?", o:["1000","1200","1400","1500"], a:1, e:"SI = P×R×T/100 = 5000×8×3/100 = 1200"},
+  {q:"72 km/h ki speed se chalti 150 meter lambi train ek pole ko kitne second mein paar karegi?", o:["6 s","7.5 s","8 s","9 s"], a:1, e:"72 km/h = 20 m/s, 150 ÷ 20 = 7.5 s"},
+  {q:"Ek cheez ka cost price 400 rupaye hai aur bechi 500 rupaye mein. Profit % kitna hai?", o:["20%","25%","30%","33.33%"], a:1, e:"Profit = 100, 100/400 × 100 = 25%"},
+  {q:"A kaam 10 din mein aur B 15 din mein kar sakta hai. Dono saath mil kar kitne din mein karenge?", o:["5","6","7","8"], a:1, e:"1/10 + 1/15 = 1/6, so 6 din"},
+  {q:"√1296 ka maan kya hai?", o:["34","36","38","42"], a:1, e:"36 × 36 = 1296"},
+  {q:"Ek sankhya ka 20% 60 hai. Sankhya kya hai?", o:["250","300","350","400"], a:1, e:"x × 20/100 = 60, x = 300"},
+  {q:"Shrinkhla 2, 6, 12, 20, 30, ? mein agla number kya hoga?", o:["36","40","42","44"], a:2, e:"Antar: 4, 6, 8, 10, 12, so next = 30 + 12 = 42"}
+];
+
+let idx = 0, score = 0, answered = false;
+const $ = id => document.getElementById(id);
+
+function render(){
+  const item = QUESTIONS[idx];
+  answered = false;
+  $("qno").textContent = `Sawal ${idx+1} / ${QUESTIONS.length}`;
+  $("qtext").textContent = item.q;
+  $("prog").style.width = (idx/QUESTIONS.length*100) + "%";
+  $("msg").className = "msg";
+  $("msg").innerHTML = "";
+  $("nextBtn").classList.remove("show");
+  $("nextBtn").textContent = idx === QUESTIONS.length-1 ? "Result dekho" : "Agla sawal →";
+  const box = $("opts");
+  box.innerHTML = "";
+  item.o.forEach((text, i) => {
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.textContent = text;
+    b.onclick = () => choose(i, b);
+    box.appendChild(b);
+  });
+}
+
+function choose(i, btn){
+  if (answered) return;
+  answered = true;
+  const item = QUESTIONS[idx];
+  const buttons = [...$("opts").children];
+  buttons.forEach(b => b.disabled = true);
+  buttons[item.a].classList.add("correct");
+  const msg = $("msg");
+  if (i === item.a){
+    score++;
+    msg.className = "msg ok";
+    msg.innerHTML = "Sahi jawab! ✅<small>" + item.e + "</small>";
+  } else {
+    btn.classList.add("wrong");
+    msg.className = "msg no";
+    msg.innerHTML = "Galat jawab ❌<small>Sahi jawab: " + item.o[item.a] + "<br>" + item.e + "</small>";
+  }
+  $("nextBtn").classList.add("show");
+}
+
+function next(){
+  idx++;
+  if (idx < QUESTIONS.length) render();
+  else showResult();
+}
+
+function showResult(){
+  clearInterval(timerId);
+  $("quizCard").classList.add("hidden");
+  $("resultCard").classList.remove("hidden");
+  $("prog").style.width = "100%";
+  $("finalScore").textContent = score + " / " + QUESTIONS.length;
+  let m = score >= 8 ? "Shandar! Aap exam ke liye tayyar ho." : score >= 5 ? "Achha prayas. Galat sawalon ki practice karo." : "Koi baat nahi. Solution dekh kar phir se khelo.";
+  if (timeLeft <= 0) m = "Time khatam! " + m;
+  $("finalMsg").textContent = m;
+}
+
+function restart(){
+  idx = 0; score = 0;
+  startTimer();
+  $("resultCard").classList.add("hidden");
+  $("quizCard").classList.remove("hidden");
+  render();
+}
+
+function share(){
+  const text = `Maine SSC/Railway/CDS Maths Quiz mein ${score}/${QUESTIONS.length} score kiya. Tum bhi try karo!`;
+  if (navigator.share){
+    navigator.share({title:"Maths Quiz", text}).catch(()=>{});
+  } else {
+    $("shareBtn").textContent = "Text copy karke group mein bhejo: " + text;
+  }
+}
+
+let timeLeft = 180, timerId = null;
+
+function updateTimer(){
+  const m = String(Math.floor(timeLeft / 60)).padStart(2, "0");
+  const s = String(timeLeft % 60).padStart(2, "0");
+  const t = $("timer");
+  t.textContent = m + ":" + s;
+  t.classList.toggle("low", timeLeft <= 30);
+}
+
+function startTimer(){
+  clearInterval(timerId);
+  timeLeft = 180;
+  updateTimer();
+  timerId = setInterval(() => {
+    timeLeft--;
+    updateTimer();
+    if (timeLeft <= 0){
+      clearInterval(timerId);
+      showResult();
+    }
+  }, 1000);
+}
+
+$("nextBtn").onclick = next;
+$("restartBtn").onclick = restart;
+$("shareBtn").onclick = share;
+render();
+startTimer();
+</script>
+</body>
+</html>
